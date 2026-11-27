@@ -1,0 +1,6 @@
+node_modules
+.next
+out
+scripts
+next-env.d.ts
+public/tesseract/

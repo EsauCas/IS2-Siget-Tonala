@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-papel-100 font-sans text-tinta antialiased;
+}
+
+::selection {
+  @apply bg-barro-300 text-barro-900;
+}
+
+:focus-visible {
+  outline: 3px solid #7a4e34;
+  outline-offset: 3px;
+}
+
+@layer components {
+  .tarjeta {
+    @apply rounded-2xl border border-barro-300/60 bg-white shadow-tarjeta;
+  }
+
+  .boton-primario {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-barro-700 px-6 text-base font-semibold text-white transition-colors hover:bg-barro-800 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .boton-secundario {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-barro-400 bg-white px-6 text-base font-semibold text-barro-800 transition-colors hover:bg-papel-200;
+  }
+
+  .campo {
+    @apply min-h-[52px] w-full rounded-xl border border-barro-400 bg-white px-4 text-lg text-tinta placeholder:text-tinta-suave/70;
+  }
+
+  .etiqueta {
+    @apply mb-2 block text-base font-semibold text-tinta;
+  }
+}
