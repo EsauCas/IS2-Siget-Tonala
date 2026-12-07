@@ -56,6 +56,21 @@ describe('extraerCampo', () => {
     expect(extraerCampo(textoMuestra, ['DOMICILIO'])).toBe('Av. Juárez 123, Col. Centro');
   });
 
+  it('asigna la etiqueta exacta NOMBRE al propietario', () => {
+    const texto = `NOMBRE DEL ESTABLECIMIENTO: TORTILLERIA LA ESPERANZA
+NOMBRE:
+MARIA FERNANDA LOPEZ`;
+    const resultado = analizarOCR(texto);
+    expect(resultado.campos.nombreEstablecimiento).toBe('TORTILLERIA LA ESPERANZA');
+    expect(resultado.campos.propietario).toBe('MARIA FERNANDA LOPEZ');
+  });
+
+  it('no confunde NOMBRE DEL ESTABLECIMIENTO con el nombre del propietario', () => {
+    const resultado = analizarOCR('NOMBRE DEL ESTABLECIMIENTO: ABARROTES EL SOL');
+    expect(resultado.campos.nombreEstablecimiento).toBe('ABARROTES EL SOL');
+    expect(resultado.campos.propietario).toBe('');
+  });
+
   it('devuelve cadena vacía si no reconoce el formato', () => {
     expect(extraerCampo('documento sin etiquetas', ['FOLIO'])).toBe('');
   });
