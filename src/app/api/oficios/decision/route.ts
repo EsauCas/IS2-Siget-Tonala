@@ -15,8 +15,15 @@ export async function POST(request: Request) {
   if (typeof data.token !== 'string' || (data.decision !== 'aprobado' && data.decision !== 'denegado')) {
     return NextResponse.json({ error: 'El enlace o la decisión no son válidos.' }, { status: 400 });
   }
+  if (data.observaciones !== undefined && typeof data.observaciones !== 'string') {
+    return NextResponse.json({ error: 'Las observaciones no tienen un formato válido.' }, { status: 400 });
+  }
+  const observaciones = typeof data.observaciones === 'string' ? data.observaciones.trim() : '';
+  if (observaciones.length > 2000) {
+    return NextResponse.json({ error: 'Las observaciones no pueden superar los 2000 caracteres.' }, { status: 400 });
+  }
   try {
-    const resultado = await registrarDecision(data.token, data.decision);
+    const resultado = await registrarDecision(data.token, data.decision, observaciones);
     if (!resultado.ok) {
       return NextResponse.json(
         { error: 'Este enlace ya fue utilizado, venció o el oficio ya recibió una decisión.' },

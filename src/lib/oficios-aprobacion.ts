@@ -7,7 +7,7 @@ export type DecisionOficio = 'aprobado' | 'denegado';
 interface OficioAprobacion {
   _id: ObjectId; folio: string; dependenciaNombre: string; estado: string;
   approvalTokenHash?: string; approvalExpiresAt?: string;
-  decision?: DecisionOficio; decisionAt?: string;
+  decision?: DecisionOficio; decisionAt?: string; observaciones?: string;
 }
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
@@ -23,7 +23,7 @@ export async function crearTokenAprobacion(oficioId: string): Promise<{ url: str
   const db = await getDb();
   const resultado = await db.collection<OficioAprobacion>('oficios').updateOne(
     { _id: new ObjectId(oficioId), estado: { $in: ['pendiente', 'error', 'enviado'] } },
-    { $set: { approvalTokenHash: hashToken(token), approvalExpiresAt: expira }, $unset: { decision: '', decisionAt: '' } },
+    { $set: { approvalTokenHash: hashToken(token), approvalExpiresAt: expira }, $unset: { decision: '', decisionAt: '', observaciones: '' } },
   );
   if (!resultado.matchedCount) throw new Error('El oficio ya no está disponible para envío.');
   const url = new URL('/respuesta-oficio', parsed);
@@ -40,13 +40,13 @@ export async function consultarTokenAprobacion(token: string) {
   return oficio ? { folio: oficio.folio, dependencia: oficio.dependenciaNombre } : null;
 }
 
-export async function registrarDecision(token: string, decision: DecisionOficio) {
+export async function registrarDecision(token: string, decision: DecisionOficio, observaciones = '') {
   if (!/^[a-f0-9]{64}$/i.test(token)) return { ok: false as const };
   const db = await getDb();
   const ahora = new Date().toISOString();
   const resultado = await db.collection<OficioAprobacion>('oficios').findOneAndUpdate(
     { approvalTokenHash: hashToken(token), approvalExpiresAt: { $gt: ahora }, estado: 'enviado', decision: { $exists: false } },
-    { $set: { estado: decision, decision, decisionAt: ahora, respondidoEn: ahora }, $unset: { approvalTokenHash: '', approvalExpiresAt: '' } },
+    { $set: { estado: decision, decision, decisionAt: ahora, respondidoEn: ahora, observaciones }, $unset: { approvalTokenHash: '', approvalExpiresAt: '' } },
     { returnDocument: 'after' },
   );
   if (!resultado) return { ok: false as const };
@@ -58,9 +58,9 @@ export async function registrarDecision(token: string, decision: DecisionOficio)
       db.collection('bitacora').insertOne({
         actorId: 'externo', actorNombre: resultado.dependenciaNombre || 'Dependencia externa',
         accion: decision === 'aprobado' ? 'Aprobó un oficio' : 'Denegó un oficio',
-        detalles: `Oficio ${resultado.folio} · decisión registrada desde enlace de correo`, creadoEn: ahora,
+        detalles: `Oficio ${resultado.folio} · decisión registrada desde enlace de correo${observaciones ? ` · Observaciones: ${observaciones}` : ''}`, creadoEn: ahora,
       }),
-      registrarDecisionCorreo(resultado._id.toHexString(), decision, ahora),
+      registrarDecisionCorreo(resultado._id.toHexString(), decision, ahora, observaciones),
     ]);
   } catch (error) {
     console.error('La decisión quedó guardada, pero falló la actualización de bitácora/historial:', error);

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle2, XCircle, AlertCircle, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, XCircle, AlertCircle, ShieldCheck, MessageSquareText } from 'lucide-react';
 
 interface Props {
   token: string;
@@ -11,6 +11,7 @@ interface Props {
 
 export default function RespuestaOficio({ token, oficio, decisionInicial }: Props) {
   const [decision, setDecision] = useState<'aprobado' | 'denegado' | null>(decisionInicial);
+  const [observaciones, setObservaciones] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [resultado, setResultado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +22,7 @@ export default function RespuestaOficio({ token, oficio, decisionInicial }: Prop
     try {
       const response = await fetch('/api/oficios/decision', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, decision }),
+        body: JSON.stringify({ token, decision, observaciones: observaciones.trim() }),
       });
       const data = await response.json() as { ok?: boolean; error?: string; folio?: string };
       if (!response.ok || !data.ok) { setError(data.error ?? 'No se pudo registrar la decisión.'); return; }
@@ -52,9 +53,14 @@ export default function RespuestaOficio({ token, oficio, decisionInicial }: Prop
               <button type="button" onClick={() => setDecision('aprobado')} aria-pressed={decision === 'aprobado'} className={`flex min-h-14 w-full items-center gap-3 rounded-xl border-2 px-4 text-left font-bold ${decision === 'aprobado' ? 'border-emerald-800 bg-emerald-50 text-emerald-900' : 'border-barro-300 text-tinta'}`}><CheckCircle2 aria-hidden="true" /> Aprobar oficio</button>
               <button type="button" onClick={() => setDecision('denegado')} aria-pressed={decision === 'denegado'} className={`flex min-h-14 w-full items-center gap-3 rounded-xl border-2 px-4 text-left font-bold ${decision === 'denegado' ? 'border-red-800 bg-red-50 text-red-900' : 'border-barro-300 text-tinta'}`}><XCircle aria-hidden="true" /> Denegar oficio</button>
             </fieldset>
+            <div className="mt-6">
+              <label htmlFor="observaciones" className="mb-2 flex items-center gap-2 font-semibold text-tinta"><MessageSquareText size={18} aria-hidden="true" /> Observaciones (opcional)</label>
+              <textarea id="observaciones" value={observaciones} onChange={(event) => setObservaciones(event.target.value)} maxLength={2000} rows={4} placeholder="Agrega comentarios, aclaraciones o motivos de la decisión…" className="campo min-h-28 resize-y py-3 text-base" />
+              <p className="mt-1 text-right text-xs text-tinta-suave">{observaciones.length}/2000 caracteres</p>
+            </div>
             {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm font-semibold text-red-900">{error}</p>}
             <button type="button" disabled={!decision || enviando} onClick={() => void confirmar()} className="boton-primario mt-6 w-full disabled:cursor-not-allowed disabled:opacity-50">{enviando ? 'Registrando decisión…' : 'Confirmar decisión'}</button>
-            <p className="mt-4 text-xs leading-relaxed text-tinta-suave">La decisión se registra una sola vez. Abrir el enlace no modifica el oficio; el cambio ocurre únicamente al confirmar.</p>
+            <p className="mt-4 text-xs leading-relaxed text-tinta-suave">La decisión y las observaciones se registran una sola vez. Abrir el enlace no modifica el oficio; el cambio ocurre únicamente al confirmar.</p>
           </>
         )}
       </section>
