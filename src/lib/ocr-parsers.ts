@@ -122,7 +122,15 @@ const ETIQUETAS: Record<CampoSolicitud, string[]> = {
   ],
   giro: ['GIRO(\\s+PRINCIPAL)?', 'ACTIVIDAD(\\s+COMERCIAL)?'],
   domicilio: ['DOMICILIO', 'DIRECCION(\\s+DEL\\s+ESTABLECIMIENTO)?'],
-  propietario: ['PROPIETARIO', 'TITULAR', 'RESPONSABLE'],
+  propietario: [
+    'NOMBRE\\s+DEL\\s+(?:PROPIETARIO|TITULAR|SOLICITANTE)',
+    'PROPIETARIO',
+    'TITULAR',
+    'RESPONSABLE',
+    // Algunos formatos oficiales identifican a la persona únicamente como "NOMBRE".
+    // Se excluyen las etiquetas del establecimiento para no confundir ambos datos.
+    'NOMBRE(?!\\s+(?:DEL\\s+ESTABLECIMIENTO|DE\\s+LA\\s+EMPRESA))',
+  ],
 };
 
 function patronDe(etiquetas: string[]): RegExp {
