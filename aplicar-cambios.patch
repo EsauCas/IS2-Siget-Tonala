@@ -1,0 +1,28 @@
+diff --git a/src/components/SolicitudWizard.tsx b/src/components/SolicitudWizard.tsx
+--- a/src/components/SolicitudWizard.tsx
++++ b/src/components/SolicitudWizard.tsx
+@@ -23,6 +23,7 @@
+ } from 'lucide-react';
+ import type { DependenciaVista } from '@/lib/dependencias';
+ import type { OficioVista, ResultadoEnvioOficio } from '@/lib/oficios';
++import { prepararImagenOCR } from '@/lib/ocr-image';
+ import {
+   CAMPOS,
+   analizarOCR,
+@@ -165,7 +166,15 @@
+       });
+       workerRef.current = worker;
+
+-      const resultado = await worker.recognize(archivo);
++      // Preprocesar la imagen escaneada antes de reconocerla.
++      const imagenPreparada = await prepararImagenOCR(archivo);
++      await worker.setParameters({
++        tessedit_pageseg_mode: '6',
++        preserve_interword_spaces: '1',
++        user_defined_dpi: '300',
++      });
++      const resultado = await worker.recognize(imagenPreparada);
++      console.info('Texto detectado por OCR:', resultado.data.text);
+       const palabras: PalabraOCR[] = (resultado.data.words ?? []).map((palabra) => ({
+         texto: palabra.text,
+         confianza: palabra.confidence,
