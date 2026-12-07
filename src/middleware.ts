@@ -2,35 +2,24 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { leerSesion } from '@/lib/jwt';
 import { SESSION_COOKIE } from '@/lib/session-constants';
 
-// Rutas que se pueden usar sin sesión iniciada
-const API_PUBLICAS = ['/api/auth/login', '/api/auth/logout'];
+const RUTAS_PUBLICAS = ['/api/auth/login', '/api/auth/logout', '/api/oficios/decision'];
+const PAGINAS_PUBLICAS = ['/login', '/respuesta-oficio'];
 
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-
-  // El login y logout de la API deben llegar siempre a su ruta
-  if (API_PUBLICAS.includes(pathname)) {
-    return NextResponse.next();
-  }
+  if (RUTAS_PUBLICAS.includes(pathname)) return NextResponse.next();
 
   const usuario = await leerSesion(request.cookies.get(SESSION_COOKIE)?.value);
-
-  // Página de login: si ya hay sesión, manda al inicio
-  if (pathname === '/login') {
-    return usuario ? NextResponse.redirect(new URL('/', request.url)) : NextResponse.next();
+  if (PAGINAS_PUBLICAS.includes(pathname)) {
+    if (pathname === '/login' && usuario) return NextResponse.redirect(new URL('/', request.url));
+    return NextResponse.next();
   }
-
   if (!usuario) {
-    // Las APIs responden JSON, no una redirección HTML
-    if (pathname.startsWith('/api/')) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
-
+    if (pathname.startsWith('/api/')) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
     const destino = new URL('/login', request.url);
     destino.searchParams.set('next', `${pathname}${search}`);
     return NextResponse.redirect(destino);
   }
-
   return NextResponse.next();
 }
 
