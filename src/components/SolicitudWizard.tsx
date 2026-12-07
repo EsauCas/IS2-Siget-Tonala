@@ -1,7 +1,6 @@
 "use client";
 
 import { prepararImagenOCR } from "@/lib/ocr-image";
-const { createWorker, PSM } = await import("tesseract.js");
 
 import Image from "next/image";
 import Link from "next/link";
@@ -164,7 +163,7 @@ export default function SolicitudWizard({
     setProcesandoOCR(true);
 
     try {
-      const { createWorker } = await import("tesseract.js");
+      const { createWorker, PSM } = await import("tesseract.js");
       const worker = await createWorker("spa", 1, {
         workerPath: "/tesseract/worker.min.js",
         corePath: "/tesseract/core",
