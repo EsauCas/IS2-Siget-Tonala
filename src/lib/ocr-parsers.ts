@@ -128,8 +128,8 @@ const ETIQUETAS: Record<CampoSolicitud, string[]> = {
     'TITULAR',
     'RESPONSABLE',
     // En el formato del oficio, la etiqueta de la persona es simplemente "NOMBRE".
-    // El patrón anclado evita confundirla con "NOMBRE DEL ESTABLECIMIENTO".
-    'NOMBRE',
+    // Excluye las etiquetas compuestas del establecimiento y de la empresa.
+    'NOMBRE(?!\\s+(?:DEL\\s+ESTABLECIMIENTO|DE\\s+LA\\s+EMPRESA))',
   ],
 };
 
