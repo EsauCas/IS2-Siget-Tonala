@@ -123,8 +123,13 @@ const ETIQUETAS: Record<CampoSolicitud, string[]> = {
   giro: ['GIRO(\\s+PRINCIPAL)?', 'ACTIVIDAD(\\s+COMERCIAL)?'],
   domicilio: ['DOMICILIO', 'DIRECCION(\\s+DEL\\s+ESTABLECIMIENTO)?'],
   propietario: [
+    'NOMBRE\\s+DEL\\s+(?:PROPIETARIO|TITULAR|SOLICITANTE)',
+    'PROPIETARIO',
+    'TITULAR',
+    'RESPONSABLE',
+    // En el formato del oficio, la etiqueta de la persona es simplemente "NOMBRE".
+    // El patrón anclado evita confundirla con "NOMBRE DEL ESTABLECIMIENTO".
     'NOMBRE',
-
   ],
 };
 
