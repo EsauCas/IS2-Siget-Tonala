@@ -50,13 +50,20 @@ export async function registrarDecision(token: string, decision: DecisionOficio)
     { returnDocument: 'after' },
   );
   if (!resultado) return { ok: false as const };
-  await Promise.all([
-    db.collection('bitacora').insertOne({
-      actorId: 'externo', actorNombre: resultado.dependenciaNombre || 'Dependencia externa',
-      accion: decision === 'aprobado' ? 'Aprobó un oficio' : 'Denegó un oficio',
-      detalles: `Oficio ${resultado.folio} · decisión registrada desde enlace de correo`, creadoEn: ahora,
-    }),
-    registrarDecisionCorreo(resultado._id.toHexString(), decision, ahora),
-  ]);
+
+  // La decisión principal ya quedó confirmada atómicamente. Un fallo secundario
+  // en bitácora/historial no debe hacer que el receptor piense que no se registró.
+  try {
+    await Promise.all([
+      db.collection('bitacora').insertOne({
+        actorId: 'externo', actorNombre: resultado.dependenciaNombre || 'Dependencia externa',
+        accion: decision === 'aprobado' ? 'Aprobó un oficio' : 'Denegó un oficio',
+        detalles: `Oficio ${resultado.folio} · decisión registrada desde enlace de correo`, creadoEn: ahora,
+      }),
+      registrarDecisionCorreo(resultado._id.toHexString(), decision, ahora),
+    ]);
+  } catch (error) {
+    console.error('La decisión quedó guardada, pero falló la actualización de bitácora/historial:', error);
+  }
   return { ok: true as const, folio: resultado.folio };
 }
