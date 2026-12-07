@@ -255,7 +255,7 @@ export default function SolicitudWizard({
   }
 
   async function generarOficios() {
-    if (!confirmado || !archivo || seleccionadas.length === 0) return;
+    if (!confirmado || seleccionadas.length === 0) return;
     setGuardando(true);
     setErrorGuardado(null);
 
@@ -268,9 +268,9 @@ export default function SolicitudWizard({
           fuente,
           confianzas,
           documento: {
-            nombre: archivo.name,
-            mime: archivo.type,
-            tamano: archivo.size,
+            nombre: archivo?.name ?? 'Captura manual (sin archivo adjunto)',
+            mime: archivo?.type ?? '',
+            tamano: archivo?.size ?? 0,
           },
           dependenciaIds: seleccionadas,
           solicitudId,
@@ -835,7 +835,7 @@ export default function SolicitudWizard({
                 Documento
               </dt>
               <dd className="mt-1 break-words text-lg font-semibold text-tinta">
-                {archivo?.name}
+                {archivo?.name ?? "Captura manual (sin archivo adjunto)"}
               </dd>
             </div>
           </dl>

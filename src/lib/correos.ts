@@ -14,6 +14,7 @@ export interface Correo {
   errorMotivo: string;
   decision?: 'aprobado' | 'denegado';
   decisionAt?: string;
+  decisionReference?: string;
   observaciones?: string;
 }
 export interface CorreoVista extends Omit<Correo, '_id'> { id: string; }
@@ -30,9 +31,9 @@ export async function registrarCorreo(datos: DatosCorreo): Promise<string> {
   return resultado.insertedId.toHexString();
 }
 
-export async function registrarDecisionCorreo(oficioId: string, decision: 'aprobado' | 'denegado', decisionAt: string, observaciones = ''): Promise<void> {
+export async function registrarDecisionCorreo(oficioId: string, decision: 'aprobado' | 'denegado', decisionAt: string, observaciones = '', decisionReference = ''): Promise<void> {
   const db = await getDb();
-  await db.collection<Correo>('correos').updateMany({ oficioId }, { $set: { decision, decisionAt, observaciones } });
+  await db.collection<Correo>('correos').updateMany({ oficioId }, { $set: { decision, decisionAt, decisionReference, observaciones } });
 }
 
 export async function listarCorreos(limite = 100): Promise<CorreoVista[]> {

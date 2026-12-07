@@ -40,7 +40,7 @@ export default async function PaginaCorreos() {
                   {correo.estado === 'enviado' ? <CheckCircle2 size={17} aria-hidden="true" /> : <AlertCircle size={17} aria-hidden="true" />}
                   {correo.estado === 'enviado' ? 'Enviado' : 'Error'}
                 </span>
-                {correo.decision && <p className={`text-sm font-bold ${correo.decision === 'aprobado' ? 'text-emerald-800' : 'text-red-800'}`}>{correo.decision === 'aprobado' ? 'Aprobado' : 'Denegado'} · {correo.decisionAt ? formatearFechaHora(correo.decisionAt) : ''}</p>}
+                {correo.decision && <div className="space-y-1"><p className={`text-sm font-bold ${correo.decision === 'aprobado' ? 'text-emerald-800' : 'text-red-800'}`}>{correo.decision === 'aprobado' ? 'Aprobado' : 'Denegado'} · {correo.decisionAt ? formatearFechaHora(correo.decisionAt) : ''}</p>{correo.decisionReference && <p className="text-xs font-semibold text-tinta-suave">ID: {correo.decisionReference}</p>}</div>}
               </div>
             </div>
             {correo.errorMotivo && <p className="mt-3 rounded-lg border border-red-800 bg-red-50 px-3 py-2 text-base font-semibold text-red-900">{correo.errorMotivo}</p>}
@@ -49,7 +49,7 @@ export default async function PaginaCorreos() {
               <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-2 rounded-lg border border-barro-300 bg-papel-100 px-4 text-base font-semibold text-barro-800 hover:bg-papel-200">
                 <ChevronDown aria-hidden="true" size={20} className="transition-transform group-open:rotate-180" /> Ver correo enviado
               </summary>
-              <CorreoPreview html={quitarAccionesDeRespuesta(correo.cuerpo)} folio={correo.oficioFolio} />
+              <CorreoPreview html={quitarAccionesDeRespuesta(correo.cuerpo)} folio={correo.oficioFolio} decision={correo.decision} decisionFecha={correo.decisionAt ? formatearFechaHora(correo.decisionAt) : undefined} decisionReference={correo.decisionReference} observaciones={correo.observaciones} />
             </details>
           </li>)}
         </ul>}
